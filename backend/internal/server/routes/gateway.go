@@ -28,8 +28,13 @@ func RegisterGatewayRoutes(
 	settingService *service.SettingService,
 	compositeResolver *service.CompositeRouteResolver,
 	cfg *config.Config,
-	payloadLogService *service.PayloadLogService,
+	payloadLogServices ...*service.PayloadLogService,
 ) {
+	var payloadLogService *service.PayloadLogService
+	if len(payloadLogServices) > 0 {
+		payloadLogService = payloadLogServices[0]
+	}
+
 	bodyMemoryBudget := pkghttputil.NewBodyMemoryBudget(cfg.Gateway.RequestBodyMemoryBudgetBytes)
 	bodyLimit := middleware.RequestBodyLimit(cfg.Gateway.MaxBodySize, bodyMemoryBudget)
 	textBodyLimit := middleware.RequestBodyLimit(cfg.Gateway.TextMaxBodySize, bodyMemoryBudget)
