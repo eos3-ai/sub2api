@@ -9,7 +9,7 @@
 # Use DaoCloud's Docker Hub mirror by default for reliable builds in mainland
 # China. These remain build args so CI or private registries can override them.
 ARG NODE_IMAGE=docker.m.daocloud.io/library/node:24-alpine
-ARG GOLANG_IMAGE=docker.m.daocloud.io/library/golang:1.27.4-alpine
+ARG GOLANG_IMAGE=docker.m.daocloud.io/library/golang:1.27.5-alpine
 ARG ALPINE_IMAGE=docker.m.daocloud.io/library/alpine:3.20
 ARG GOPROXY=https://goproxy.cn,direct
 ARG GOSUMDB=sum.golang.google.cn
