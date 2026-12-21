@@ -1,4 +1,4 @@
-export type PromptAuditMode = 'off' | 'async_audit' | 'blocking'
+export type PromptAuditMode = 'off' | 'record_only' | 'async_audit' | 'blocking'
 export type PromptDecision = 'pass' | 'flag' | 'critical'
 export type PromptRiskLevel = 'low' | 'medium' | 'high' | 'critical'
 
@@ -22,6 +22,7 @@ export interface PromptAuditEndpointDraft extends PromptAuditEndpoint {
 
 export interface PromptAuditConfig {
   enabled: boolean
+  record_only: boolean
   blocking_enabled: boolean
   blocking_latest_turn_only: boolean
   store_pass_events: boolean
@@ -46,6 +47,7 @@ export interface PromptAuditDraft extends Omit<PromptAuditConfig, 'endpoints'> {
 export interface PromptAuditUpdateRequest {
   expected_config_version: number
   enabled: boolean
+  record_only: boolean
   blocking_enabled: boolean
   blocking_latest_turn_only: boolean
   store_pass_events: boolean

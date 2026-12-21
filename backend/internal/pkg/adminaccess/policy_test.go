@@ -9,6 +9,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestPromptAuditReadPermissionIsReadOnly(t *testing.T) {
+	p := Policy{GlobalPermissions: []string{"prompt.audit.read"}}
+	require.NoError(t, ValidatePolicy(p))
+	require.True(t, RouteAllowed(p, "GET", "/api/v1/admin/prompt-audit/events"))
+	require.True(t, RouteAllowed(p, "GET", "/api/v1/admin/prompt-audit/events/:id"))
+	require.False(t, RouteAllowed(p, "GET", "/api/v1/admin/prompt-audit/config"))
+	require.False(t, RouteAllowed(p, "PUT", "/api/v1/admin/prompt-audit/config"))
+	require.False(t, RouteAllowed(p, "DELETE", "/api/v1/admin/prompt-audit/events/:id"))
+}
+
 func TestScopedAdminPolicyDefaultDeny(t *testing.T) {
 	selectedGroupsOnly := Policy{Rules: []Rule{{GroupIDs: []int64{1}, AccountTypes: []string{"oauth"}}}}
 	for _, policy := range []Policy{{}, selectedGroupsOnly} {

@@ -173,6 +173,17 @@ func (r *Runner) processJob(ctx context.Context, workerID int, cfg ActiveConfig,
 	// The job row only carries redacted metadata; the full prompt for the audit
 	// event is reconstructed here from the transient scan payload.
 	job.Snapshot.FullPrompt = FullPromptFromScanText(scanText)
+	if cfg.EffectiveMode() == ModeRecordOnly {
+		result := &NormalizedResult{Decision: EventPass, RiskLevel: RiskLow, Action: ActionAllow, Safety: "Recorded", ScannerBackend: "record_only", ScannerScores: map[string]float64{}, ScannerEvidence: map[string]string{}}
+		result.ChunkTotal = 1
+		event, err := r.repo.Complete(ctx, job, result, true)
+		if err != nil {
+			return err
+		}
+		_ = r.payload.Delete(ctx, job.ID)
+		LogInfo(EventProcessed, mergeLogFields(baseFields, map[string]any{"worker_id": workerID, "event_id": eventID(event), "status": "recorded"}))
+		return nil
+	}
 	endpoints := cfg.EnabledEndpoints()
 	if len(endpoints) == 0 {
 		return r.finishFailure(ctx, job, &GuardError{Code: "no_enabled_endpoint", Retryable: true})
